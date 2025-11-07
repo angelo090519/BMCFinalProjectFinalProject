@@ -26,7 +26,10 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'E-commerce App',
-      theme: ThemeData(primarySwatch: Colors.green),
+      theme: ThemeData.dark().copyWith(
+        // You can customize the dark theme further here if you want
+        scaffoldBackgroundColor: Colors.black,
+      ),
       home: const AuthWrapper(),
     );
   }

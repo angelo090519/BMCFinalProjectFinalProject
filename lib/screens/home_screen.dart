@@ -7,6 +7,7 @@ import 'package:ecommerce_app/screens/product_detail_screen.dart';
 import 'package:ecommerce_app/providers/cart_provider.dart';
 import 'package:ecommerce_app/screens/cart_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:ecommerce_app/screens/order_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -26,8 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _fetchUserRole() async {
-    // ... (function is unchanged)
-     if (_currentUser == null) return;
+    if (_currentUser == null) return;
     try {
       final doc = await FirebaseFirestore.instance
           .collection('users')
@@ -45,8 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _signOut() async {
-    // ... (function is unchanged)
-     try {
+    try {
       await FirebaseAuth.instance.signOut();
     } catch (e) {
       print('Error signing out: $e');
@@ -56,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.green[100],
+      backgroundColor: Colors.grey[900],
       appBar: AppBar(
         title: Text(_currentUser != null ? 'Welcome, ${_currentUser!.email}' : 'Home'),
         actions: [
@@ -74,6 +73,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     );
                   },
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.receipt_long),
+            tooltip: 'My Orders',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const OrderHistoryScreen(),
                 ),
               );
             },
@@ -98,8 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: StreamBuilder<QuerySnapshot>(
-        // ... (body is unchanged)
-         stream: FirebaseFirestore.instance
+        stream: FirebaseFirestore.instance
             .collection('products')
             .orderBy('createdAt', descending: true)
             .snapshots(),
@@ -138,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       builder: (context) => ProductDetailScreen(
                         productData: productData,
                         productId: productDoc.id,
-                        userRole: _userRole, 
+                        userRole: _userRole,
                       ),
                     ),
                   );

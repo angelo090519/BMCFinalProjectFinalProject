@@ -34,7 +34,6 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-      // AuthWrapper will handle navigation
     } catch (e) {
       print("--- LOGIN ERROR ---");
       print(e);
@@ -58,7 +57,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF4CAF50),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20.0),
@@ -72,13 +70,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.lock_outline, size: 80, color: Colors.green),
+                    const Icon(Icons.lock_outline, size: 80),
                     const SizedBox(height: 20),
                     const Text('Welcome Back!',
                         style: TextStyle(
-                            fontSize: 26, fontWeight: FontWeight.bold, color: Colors.black87)),
+                            fontSize: 26, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 10),
-                    const Text('Login to continue shopping', style: TextStyle(color: Colors.black54)),
+                    const Text('Login to continue shopping'),
                     const SizedBox(height: 30),
                     TextFormField(
                       controller: _emailController,
@@ -114,11 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed: _login,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green.shade700,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
+                        onPressed: _isLoading ? null : _login,
                         child: _isLoading
                             ? const CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Colors.white))
                             : const Text('LOGIN', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -131,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           MaterialPageRoute(builder: (context) => const SignupScreen()),
                         );
                       },
-                      child: const Text("Don't have an account? Sign Up", style: TextStyle(color: Colors.green)),
+                      child: const Text("Don't have an account? Sign Up"),
                     ),
                   ],
                 ),

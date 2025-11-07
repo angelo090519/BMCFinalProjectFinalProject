@@ -49,13 +49,10 @@ class _SignUpScreenState extends State<SignupScreen> {
           'createdAt': FieldValue.serverTimestamp(),
         });
       }
-      // On success, AuthWrapper will handle navigation, so we do nothing here.
     } catch (e) {
-      // Catch all errors and display a generic message
       print("--- SIGN UP ERROR ---");
       print(e);
       String message = 'An error occurred. Please try again.';
-      // Specific Firebase Auth errors
       if (e is FirebaseAuthException) {
         if (e.code == 'weak-password') {
           message = 'The password provided is too weak.';
@@ -79,7 +76,6 @@ class _SignUpScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF4CAF50),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20.0),
@@ -93,13 +89,13 @@ class _SignUpScreenState extends State<SignupScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.person_add_alt_1_outlined, size: 80, color: Colors.green),
+                    const Icon(Icons.person_add_alt_1_outlined, size: 80),
                     const SizedBox(height: 20),
                     const Text('Create an Account',
                         style: TextStyle(
-                            fontSize: 26, fontWeight: FontWeight.bold, color: Colors.black87)),
+                            fontSize: 26, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 10),
-                    const Text('Sign up to get started', style: TextStyle(color: Colors.black54)),
+                    const Text('Sign up to get started'),
                     const SizedBox(height: 30),
                     TextFormField(
                       controller: _emailController,
@@ -138,10 +134,6 @@ class _SignUpScreenState extends State<SignupScreen> {
                       height: 50,
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _signUp,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green.shade700,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
                         child: _isLoading
                             ? const CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Colors.white))
                             : const Text('SIGN UP', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -154,7 +146,7 @@ class _SignUpScreenState extends State<SignupScreen> {
                           MaterialPageRoute(builder: (context) => const LoginScreen()),
                         );
                       },
-                      child: const Text("Already have an account? Login", style: TextStyle(color: Colors.green)),
+                      child: const Text("Already have an account? Login"),
                     ),
                   ],
                 ),
