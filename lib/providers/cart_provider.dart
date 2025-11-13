@@ -37,7 +37,6 @@ class CartItem {
 }
 
 class CartProvider with ChangeNotifier {
-  // ... (properties and getters are unchanged)
   List<CartItem> _items = [];
   String? _userId;
   StreamSubscription? _authSubscription;
@@ -47,14 +46,10 @@ class CartProvider with ChangeNotifier {
   List<CartItem> get items => _items;
 
   int get itemCount {
-    int total = 0;
-    for (var item in _items) {
-      total += item.quantity;
-    }
-    return total;
+    return _items.fold(0, (total, item) => total + item.quantity);
   }
 
-  double get totalPrice {
+  double get subtotal {
     double total = 0.0;
     for (var item in _items) {
       total += (item.price * item.quantity);
@@ -62,16 +57,24 @@ class CartProvider with ChangeNotifier {
     return total;
   }
 
-  // ... (constructor and fetch/save cart are unchanged)
+  double get vat {
+    return subtotal * 0.12;
+  }
+
+  double get totalPriceWithVat {
+    return subtotal + vat;
+  }
+
   CartProvider() {
-    print('CartProvider initialized');
+    print('CartProvider created.');
+  }
+
+  void initializeAuthListener() {
     _authSubscription = _auth.authStateChanges().listen((User? user) {
       if (user == null) {
-        print('User logged out, clearing cart.');
         _userId = null;
         _items = [];
       } else {
-        print('User logged in: ${user.uid}. Fetching cart...');
         _userId = user.uid;
         _fetchCart();
       }
@@ -79,21 +82,17 @@ class CartProvider with ChangeNotifier {
     });
   }
 
-  Future<void> _fetchCart() async { 
+  Future<void> _fetchCart() async {
     if (_userId == null) return;
-
     try {
       final doc = await _firestore.collection('userCarts').doc(_userId).get();
-
       if (doc.exists && doc.data()!['cartItems'] != null) {
         final List<dynamic> cartData = doc.data()!['cartItems'];
         _items = cartData.map((item) => CartItem.fromJson(item)).toList();
-        print('Cart fetched successfully: ${_items.length} items');
       } else {
         _items = [];
       }
     } catch (e) {
-      print('Error fetching cart: $e');
       _items = [];
     }
     notifyListeners();
@@ -101,26 +100,23 @@ class CartProvider with ChangeNotifier {
 
   Future<void> _saveCart() async {
     if (_userId == null) return;
-
     try {
       final List<Map<String, dynamic>> cartData =
           _items.map((item) => item.toJson()).toList();
-
       await _firestore.collection('userCarts').doc(_userId).set({
         'cartItems': cartData,
       });
-      print('Cart saved to Firestore');
     } catch (e) {
       print('Error saving cart: $e');
     }
   }
 
-  void addItem(String id, String name, double price) {
+  void addItem(String id, String name, double price, int quantity) {
     var index = _items.indexWhere((item) => item.id == id);
     if (index != -1) {
-      _items[index].quantity++;
+      _items[index].quantity += quantity;
     } else {
-      _items.add(CartItem(id: id, name: name, price: price));
+      _items.add(CartItem(id: id, name: name, price: price, quantity: quantity));
     }
     notifyListeners();
     _saveCart();
@@ -131,21 +127,24 @@ class CartProvider with ChangeNotifier {
     notifyListeners();
     _saveCart();
   }
-  
+
   Future<void> placeOrder() async {
     if (_userId == null || _items.isEmpty) {
       throw Exception('Cart is empty or user is not logged in.');
     }
-
     try {
       final List<Map<String, dynamic>> cartData =
           _items.map((item) => item.toJson()).toList();
-      final double total = totalPrice;
+      final double sub = subtotal;
+      final double v = vat;
+      final double total = totalPriceWithVat;
       final int count = itemCount;
 
       await _firestore.collection('orders').add({
         'userId': _userId,
         'items': cartData,
+        'subtotal': sub,
+        'vat': v,
         'totalPrice': total,
         'itemCount': count,
         'status': 'Pending',
@@ -164,7 +163,6 @@ class CartProvider with ChangeNotifier {
         await _firestore.collection('userCarts').doc(_userId).set({
           'cartItems': [],
         });
-        print('Firestore cart cleared.');
       } catch (e) {
         print('Error clearing Firestore cart: $e');
       }

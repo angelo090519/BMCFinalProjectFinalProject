@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "238331760339",
-    "project_id": "coffee-spark-ai-barista-587ed",
-    "storage_bucket": "coffee-spark-ai-barista-587ed.firebasestorage.app"
+    "project_number": "1055928331681",
+    "project_id": "ecommerceapp-23071",
+    "storage_bucket": "ecommerceapp-23071.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:238331760339:android:cda3fd98ca16665ffe8e26",
+        "mobilesdk_app_id": "1:1055928331681:android:c12efa1eb3f68ecc0eafe0",
         "android_client_info": {
-          "package_name": "com.example.ecommerce_app"
+          "package_name": "com.example.my_app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDcm-JC6pRRA4zWw2xPIDitkC5mgp9zMXk"
+          "current_key": "AIzaSyCUEmsLDnLznhVC8Vp3xqZLrxXjurEWc6Y"
         }
       ],
       "services": {
